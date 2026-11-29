@@ -1,0 +1,205 @@
+
+classDiagram
+direction TB
+
+class Entidade {
+  <<abstract>>
+  -id: int
+  -email: String
+  -senha: String
+  +login(email, senha)
+  +consultarFilaPedidos()
+  +consultarFilaRevisoes()
+}
+
+class Cliente {
+  -nome: String
+  +consultarCardapio()
+  +fazerPedido(carrinho, pagamento, entrega)
+  +consultarMeusPedidos()
+  +cancelarPedido(pedido)
+  +revisarPedido(pedido, justificativa)
+  +confirmarRecebimento(pedido)
+  +consultarMinhasRevisoes()
+}
+
+class Restaurante {
+  -nome: String
+  +confirmarPreparo(pedido)
+  +julgarRevisao(pedido, decisao)
+  +cancelarEntrega(entrega)
+}
+
+Entidade <|-- Cliente
+Entidade <|-- Restaurante
+
+class Pedido {
+  -id: int
+  -status: StatusPedido
+  -data: Date
+  +calcularTotal()
+  +cancelar()
+  +solicitarRevisao(justificativa)
+  +retornarAoFluxo()
+  +confirmarRecebimento()
+}
+
+class Carrinho {
+  +adicionarProduto(produto)
+  +removerProduto(produto)
+  +calcularSubtotal()
+  +validarLimite()
+}
+
+class Pagamento {
+  <<abstract>>
+  -id: int
+  -status: StatusPagamento
+  -valor: Dinheiro
+  +pagar()
+  +cancelar()
+}
+
+class Cartao {
+  +pagar()
+}
+
+class Pix {
+  +pagar()
+}
+
+class Entrega {
+  <<abstract>>
+  -status: StatusEntrega
+  -frete: Dinheiro
+  +calcularFrete()
+  +cancelar()
+  +atribuirEntregador(entregador)
+}
+
+class EntregaComum {
+  +calcularFrete()
+}
+
+class EntregaTurbo {
+  +calcularFrete()
+}
+
+Cliente "0..*" --> "1" Pedido : realiza
+Restaurante ..> Pedido : gerencia
+
+Pedido "1" o-- "1" Carrinho : possui
+Pedido "1" o-- "1" Pagamento : possui
+Pedido "1" o-- "1" Entrega : possui
+
+Pagamento <|-- Cartao
+Pagamento <|-- Pix
+
+Entrega <|-- EntregaComum
+Entrega <|-- EntregaTurbo
+
+class Produto {
+  -id: int
+  -nome: String
+  -preco: Dinheiro
+  -disponivel: boolean
+}
+
+class CatalogoProdutos {
+  -produtos: List~Produto~
+  +inserir(produto)
+  +remover(produto)
+  +editar(produto)
+  +percorrer()
+  +consultarDisponiveis()
+  +gravar()
+}
+
+class FilaPedidos {
+  -pedidos: Queue~Pedido~
+  +adicionar(pedido)
+  +remover(pedido)
+  +consultar()
+  +proximo()
+  +gravar()
+}
+
+class FilaRevisoes {
+  -revisoes: Queue~Pedido~
+  +adicionar(pedido)
+  +remover(pedido)
+  +consultar()
+  +julgar(pedido, decisao)
+  +gravar()
+}
+
+class Entregador {
+  -id: int
+  -nome: String
+  -ocupado: boolean
+  +aceitarProximaEntrega()
+  +finalizarEntrega()
+}
+
+class Dinheiro {
+  -valor: decimal
+  -moeda: String
+  +somar(outro)
+  +subtrair(outro)
+}
+
+class StatusPedido {
+  <<enumeration>>
+  PREPARACAO
+  AGUARDANDO_ENTREGADOR
+  A_CAMINHO
+  ENTREGUE
+  CANCELADO
+  AGUARDANDO_REVISAO
+}
+
+class StatusPagamento {
+  <<enumeration>>
+  PENDENTE
+  PAGO
+  CANCELADO
+}
+
+class StatusEntrega {
+  <<enumeration>>
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+class RestauranteUnico {
+  <<constraint>>
+  Apenas uma instancia
+}
+
+Carrinho "1" *-- "1..3" Produto : contém
+
+Restaurante "1" *-- "1" CatalogoProdutos
+CatalogoProdutos "1" o-- "0..*" Produto
+
+Cliente ..> CatalogoProdutos : consulta
+Restaurante ..> CatalogoProdutos : administra
+
+Entidade ..> FilaPedidos : consulta
+Entidade ..> FilaRevisoes : consulta
+
+FilaPedidos "1" o-- "0..*" Pedido
+FilaRevisoes "1" o-- "0..*" Pedido
+
+Entrega "0..*" --> "0..1" Entregador : atribuída a
+
+Pedido --> StatusPedido
+Pagamento --> StatusPagamento
+Entrega --> StatusEntrega
+
+Pedido ..> Dinheiro : calcula total
+Entrega ..> Dinheiro : calcula frete
+Produto ..> Dinheiro : possui preço
+
+Restaurante ..> RestauranteUnico
