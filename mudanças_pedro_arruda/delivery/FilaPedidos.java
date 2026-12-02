@@ -57,4 +57,19 @@ public class FilaPedidos {
             p.exibir();
         }
     }
+
+    public void consultar_meus_pedidos(Cliente c) {
+        if (pedidos.isEmpty()) {
+            System.out.println("Fila de pedidos vazia.");
+            return;
+        }
+        ArrayList<Pedido> ordenados = new ArrayList<>(pedidos);
+        Collections.sort(ordenados);
+        for (Pedido p : ordenados) {
+            if(p.getCliente().equals(c)){
+                p.exibir();
+            }
+            
+        }
+    }
 }

@@ -8,8 +8,8 @@ public class Cliente extends Entidade {
         c.percorrerDisponiveis();
     }
 
-    Cliente(int id, String nome){
-        super(id, nome);
+    Cliente(int id, String nome, String senha, String email){
+        super(id, nome, senha, email);
     }
 
     // coisas do carrinho
@@ -25,6 +25,10 @@ public class Cliente extends Entidade {
 
     public void verCarrinho() {
         carrinho.exibir();
+    }
+
+    public void verFilaPedidos(FilaPedidos fila) {
+        fila.consultar_meus_pedidos(this);
     }
 
     // transforma o carrinho em pedido e joga na fila. Depois esvazia o carrinho

@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 // mexe no cardapio e cuida dos pedidos
 public class Restaurante extends Entidade {
 
-    Restaurante(int id, String nome){
-        super(id, nome);
+    Restaurante(int id, String nome, String senha, String email){
+        super(id, nome, senha, email);
     }
 
 

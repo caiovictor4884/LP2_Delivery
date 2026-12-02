@@ -41,6 +41,7 @@ public class Pedido implements Comparable<Pedido> {
 
     public int getId() { return id; }
     public StatusPedido getStatus() { return status; }
+    public Cliente getCliente() {return cliente;}
 
     // estados passam um de cada vez sem pular
     // preparação -> aguardando entregador -> a caminho -> entregue
