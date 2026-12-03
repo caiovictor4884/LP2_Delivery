@@ -1,4 +1,3 @@
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -6,6 +5,15 @@ import java.util.Scanner;
 // Esse arquivo é apenas para testes.
 
 public class Main {
+
+    // ja coemca gravando tudo na pasta dados
+    static void salvar(ArrayList<Entidade> usuarios, Cardapio cardapio, FilaPedidos fila) {
+        try {
+            GerenciadorArquivos.salvarTudo(usuarios, cardapio, fila);
+        } catch (PersistenciaException e) {
+            System.out.println("Erro ao salvar os arquivos: " + e.getMessage());
+        }
+    }
 
     public static void main(String[] args) {
 
@@ -20,9 +28,36 @@ public class Main {
 
         ArrayList<Entidade> cadastroUsuarios = new ArrayList<>();
 
-        cadastroUsuarios.add(bruno);
-        cadastroUsuarios.add(ana);
-        cadastroUsuarios.add(rest);
+        // carrega os arquivos gravados (usuarios, cardapio e pedidos)
+        try {
+            cadastroUsuarios = GerenciadorArquivos.carregarUsuarios();
+            GerenciadorArquivos.carregarCardapio(cardapio);
+            GerenciadorArquivos.carregarPedidos(fila, cadastroUsuarios);
+        } catch (PersistenciaException e) {
+            System.out.println("Erro ao carregar os arquivos: " + e.getMessage());
+        }
+
+        // cria usuarios inicis na 1 execução: 2 cientes 1 restaurante
+        if (cadastroUsuarios.isEmpty()) {
+            cadastroUsuarios.add(bruno);
+            cadastroUsuarios.add(ana);
+            cadastroUsuarios.add(rest);
+
+            // cardapio inical se tiver vazio
+            if (cardapio.getProdutos().isEmpty()) {
+                try {
+                    rest.cadastrarProduto(cardapio, "X-Burger", new BigDecimal("25.50"), true);
+                    rest.cadastrarProduto(cardapio, "Refrigerante", new BigDecimal("6.00"), true);
+                    rest.cadastrarProduto(cardapio, "Batata", new BigDecimal("12.00"), true);
+                    rest.cadastrarProduto(cardapio, "Pizza", new BigDecimal("45.00"), true);
+                    rest.cadastrarProduto(cardapio, "Sorvete", new BigDecimal("9.50"), false);
+                } catch (ProdutoException e) {
+                    System.out.println("Erro ao criar o cardápio inicial: " + e.getMessage());
+                }
+            }
+
+            salvar(cadastroUsuarios, cardapio, fila);
+        }
 
         SistemaAutenticacao autenticacao = new SistemaAutenticacao(cadastroUsuarios);
 
@@ -41,6 +76,7 @@ public class Main {
 
             if (x == 1) {
                 autenticacao.cadastrar_cliente();
+                salvar(cadastroUsuarios, cardapio, fila);
 
             } else if (x == 2) {
                 Entidade usuario = autenticacao.usuario_login();
@@ -206,6 +242,9 @@ public class Main {
                         }
 
                         System.out.println("\n\n");
+
+                        // grava depois de cada acao
+                        salvar(cadastroUsuarios, cardapio, fila);
                     }
 
                 } else if (usuario instanceof Restaurante) {
@@ -394,6 +433,9 @@ public class Main {
                         }
 
                         System.out.println("\n\n");
+
+                        // grava depois de cada acao
+                        salvar(cadastroUsuarios, cardapio, fila);
                     }
                 }
 

@@ -35,3 +35,10 @@ class ProdutoException extends Exception {
         super(mensagem);
     }
 }
+
+// erro ao gravar ou carregar os arquivos
+class PersistenciaException extends Exception {
+    public PersistenciaException(String mensagem) {
+        super(mensagem);
+    }
+}

@@ -34,6 +34,28 @@ public class Cardapio {
         produtos.add(produto);
     }
 
+    // copia da lista (usado na gravacao)
+    public ArrayList<Produto> getProdutos() {
+        return new ArrayList<>(produtos);
+    }
+
+    // recoloca o produto com o msm id que tinha (usado no carregamento)
+    public void restaurar(int id, String nome, BigDecimal preco, boolean disponivel) throws ProdutoException {
+        Produto produto = new Produto(id, nome, preco);
+
+        if (disponivel) {
+            produto.tornarDisponivel();
+        } else {
+            produto.tornarIndisponivel();
+        }
+
+        produtos.add(produto);
+
+        if (id >= proximoId) {
+            proximoId = id + 1;
+        }
+    }
+
     // >> cliente procura produto pelo nome, ignora maiusulcas ou minusculas e espaços nas pontas
     public Produto buscarPorNome(String nome) {
         if (nome == null) {

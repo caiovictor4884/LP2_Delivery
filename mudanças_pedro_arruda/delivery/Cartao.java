@@ -23,4 +23,7 @@ public class Cartao extends Pagamento {
 
     @Override
     public String getTipo() { return "Cartão em " + parcelas + "x"; }
+
+    // usado pra gravar no arquivo
+    public int getParcelas() { return parcelas; }
 }

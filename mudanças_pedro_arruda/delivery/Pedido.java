@@ -1,5 +1,6 @@
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 
 // cliente + carrinho + entrega + pagamento
 // comaprable para saber quem vai sair primerio (pedidos comuns e pedidos turbo)
@@ -42,6 +43,32 @@ public class Pedido implements Comparable<Pedido> {
     public int getId() { return id; }
     public StatusPedido getStatus() { return status; }
     public Cliente getCliente() {return cliente;}
+
+    // gettes para gravaçao no .txt
+    public Entrega getEntrega() { return entrega; }
+    public Pagamento getPagamento() { return pagamento; }
+    public ArrayList<Produto> getProdutos() { return carrinho.getProdutos(); }
+
+    // usado ao carregar do arquivo: refaz o pedido com o mesmo id e status que ele tinha
+    // carrega do arquivo refazendo pedido igual a como está lá, (receita de bolo)
+    public static Pedido restaurar(int id, Cliente cliente, ArrayList<Produto> produtos,
+                                   Entrega entrega, Pagamento pagamento, StatusPedido status)
+            throws CarrinhoException, PagamentoException {
+        Carrinho carrinho = new Carrinho();
+        for (Produto p : produtos) {
+            carrinho.adicionarProduto(p);
+        }
+
+        int proximoIdAntes = proximoId; //guarda o contador porque o construtor ja usou o id
+        Pedido pedido = new Pedido(cliente, carrinho, entrega, pagamento);
+        pedido.id = id;
+        pedido.status = status;
+        proximoId = proximoIdAntes;
+        if (id >= proximoId) {
+            proximoId = id + 1;
+        }
+        return pedido;
+    }
 
     // estados passam um de cada vez sem pular
     // preparação -> aguardando entregador -> a caminho -> entregue

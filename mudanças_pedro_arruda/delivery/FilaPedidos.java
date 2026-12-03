@@ -40,6 +40,11 @@ public class FilaPedidos {
         return null;
     }
 
+    // copia da fila (usado pra gravar no arquivo)
+    public ArrayList<Pedido> getPedidos() {
+        return new ArrayList<>(pedidos);
+    }
+
     public int tamanho() {
         return pedidos.size();
     }
