@@ -1,0 +1,231 @@
+classDiagram
+    class Entidade {
+        <<abstract>>
+        -int id
+        -String nome
+        -String senha
+        -String email
+        ~Entidade(int id, String nome, String senha, String email)
+        +getId() int
+        +getNome() String
+        +getSenha() String
+        +setSenha(String senha) void
+        +getEmail() String
+        +setEmail(String email) void
+        +consultarCardapio(Cardapio c)* void
+        +verFilaPedidos(FilaPedidos fila)* void
+    }
+
+    class Cliente {
+        -Carrinho carrinho
+        ~Cliente(int id, String nome, String senha, String email)
+        +consultarCardapio(Cardapio c) void
+        +adicionarAoCarrinho(Cardapio c, String nomeProduto) void
+        +removerDoCarrinho(String nomeProduto) void
+        +verCarrinho() void
+        +verFilaPedidos(FilaPedidos fila) void
+        +fazerPedido(Entrega entrega, Pagamento pagamento, FilaPedidos fila) Pedido
+    }
+
+    class Restaurante {
+        ~Restaurante(int id, String nome, String senha, String email)
+        +consultarCardapio(Cardapio c) void
+        +cadastrarProduto(Cardapio c, String nome, BigDecimal preco, boolean disponivel) void
+        +editarProduto(Cardapio c) void
+        +removerProduto(Cardapio c) void
+        +verFilaPedidos(FilaPedidos fila) void
+        +pegarProximoPedido(FilaPedidos fila) Pedido
+        +avancarPedido(Pedido p) void
+        +cancelarPedido(Pedido p, FilaPedidos fila) void
+    }
+
+    class Cardapio {
+        -ArrayList~Produto~ produtos
+        -int proximoId$
+        +adicionar(String nome, BigDecimal preco, boolean disponivel) void
+        +getProdutos() ArrayList~Produto~
+        +restaurar(int id, String nome, BigDecimal preco, boolean disponivel) void
+        +buscarPorNome(String nome) Produto
+        +buscarPorId(int id) Produto
+        +remover() void
+        +percorrer() void
+        +percorrerDisponiveis() void
+        +editar() void
+    }
+
+    class Carrinho {
+        -int LIMITE$
+        -ArrayList~Produto~ produtos
+        +adicionarProduto(Produto p) void
+        +removerProduto(String nome) void
+        +calcularSubtotal() BigDecimal
+        +validarLimite() void
+        +getProdutos() ArrayList~Produto~
+        +exibir() void
+    }
+
+    class Produto {
+        -int id
+        -String nome
+        -BigDecimal preco
+        -boolean disponivel
+        +Produto(int id, String nome, BigDecimal preco)
+        +tornarIndisponivel() void
+        +tornarDisponivel() void
+        +setNome(String nome) void
+        +setPreco(BigDecimal preco) void
+        +getId() int
+        +getNome() String
+        +getPreco() BigDecimal
+        +isDisponivel() boolean
+        +exibir() void
+    }
+
+    class Pedido {
+        <<Comparable~Pedido~>>
+        -int proximoId$
+        -int id
+        -Cliente cliente
+        -Carrinho carrinho
+        -Entrega entrega
+        -Pagamento pagamento
+        -StatusPedido status
+        -BigDecimal subtotal
+        -BigDecimal frete
+        -BigDecimal valorFinal
+        +Pedido(Cliente cliente, Carrinho carrinho, Entrega entrega, Pagamento pagamento)
+        +getId() int
+        +getStatus() StatusPedido
+        +getCliente() Cliente
+        +getEntrega() Entrega
+        +getPagamento() Pagamento
+        +getProdutos() ArrayList~Produto~
+        +restaurar(int id, Cliente cliente, ArrayList~Produto~ produtos, Entrega entrega, Pagamento pagamento, StatusPedido status)$ Pedido
+        +avancar() void
+        +cancelar() void
+        +compareTo(Pedido outro) int
+        +exibir() void
+    }
+
+    class FilaPedidos {
+        -PriorityQueue~Pedido~ pedidos
+        +adicionar(Pedido pedido) void
+        +remover(Pedido pedido) boolean
+        +proximo() Pedido
+        +verProximo() Pedido
+        +buscarPorId(int id) Pedido
+        +getPedidos() ArrayList~Pedido~
+        +tamanho() int
+        +consultar() void
+        +consultar_meus_pedidos(Cliente c) void
+    }
+
+    class StatusPedido {
+        <<enumeration>>
+        PREPARACAO
+        AGUARDANDO_ENTREGADOR
+        A_CAMINHO
+        ENTREGUE
+        CANCELADO
+    }
+
+    class Pagamento {
+        <<abstract>>
+        +calcularValorFinal(BigDecimal total)* BigDecimal
+        +getTipo()* String
+    }
+
+    class Cartao {
+        -int MAX_PARCELAS$
+        -BigDecimal JUROS_POR_PARCELA$
+        -int parcelas
+        +Cartao(int parcelas)
+        +calcularValorFinal(BigDecimal total) BigDecimal
+        +getTipo() String
+        +getParcelas() int
+    }
+
+    class Pix {
+        +calcularValorFinal(BigDecimal total) BigDecimal
+        +getTipo() String
+    }
+
+    class Entrega {
+        <<abstract>>
+        +calcularFrete(BigDecimal subtotal)* BigDecimal
+        +getPrioridade()* int
+        +getTipo()* String
+        +getTempoEstimadoMin()* int
+    }
+
+    class EntregaComum {
+        +calcularFrete(BigDecimal subtotal) BigDecimal
+        +getPrioridade() int
+        +getTipo() String
+        +getTempoEstimadoMin() int
+    }
+
+    class EntregaTurbo {
+        +calcularFrete(BigDecimal subtotal) BigDecimal
+        +getPrioridade() int
+        +getTipo() String
+        +getTempoEstimadoMin() int
+    }
+
+    class GerenciadorArquivos {
+        -String PASTA$
+        -String ARQ_USUARIOS$
+        -String ARQ_CARDAPIO$
+        -String ARQ_PEDIDOS$
+        +salvarTudo(ArrayList~Entidade~ usuarios, Cardapio cardapio, FilaPedidos fila)$ void
+        +salvarUsuarios(ArrayList~Entidade~ usuarios)$ void
+        +salvarCardapio(Cardapio cardapio)$ void
+        +salvarPedidos(FilaPedidos fila)$ void
+        +carregarUsuarios()$ ArrayList~Entidade~
+        +carregarCardapio(Cardapio cardapio)$ void
+        +carregarPedidos(FilaPedidos fila, ArrayList~Entidade~ usuarios)$ void
+        -buscarCliente(ArrayList~Entidade~ usuarios, int id)$ Cliente
+        -limpar(String texto)$ String
+        -gravar(String caminho, ArrayList~String~ linhas)$ void
+        -ler(String caminho)$ ArrayList~String~
+    }
+
+    class SistemaAutenticacao {
+        +SistemaAutenticacao(ArrayList~Entidade~ usuarios)
+        +cadastrar_cliente() void
+        +usuario_login() Entidade
+    }
+
+    class CarrinhoException { <<Exception>> }
+    class PagamentoException { <<Exception>> }
+    class PedidoException { <<Exception>> }
+    class FilaVaziaException { <<Exception>> }
+    class ProdutoException { <<Exception>> }
+    class PersistenciaException { <<Exception>> }
+
+    Entidade <|-- Cliente
+    Entidade <|-- Restaurante
+
+    Pagamento <|-- Cartao
+    Pagamento <|-- Pix
+
+    Entrega <|-- EntregaComum
+    Entrega <|-- EntregaTurbo
+
+    Cliente "1" *-- "1" Carrinho : possui
+    Cardapio "1" *-- "*" Produto : gerencia
+    Carrinho "1" o-- "0..3" Produto : agrupa
+    FilaPedidos "1" o-- "*" Pedido : enfileira
+
+    Pedido "*" --> "1" Cliente : pertence a
+    Pedido "1" *-- "1" Carrinho : congela itens
+    Pedido "*" --> "1" Entrega : usa
+    Pedido "*" --> "1" Pagamento : usa
+    Pedido "*" --> "1" StatusPedido : possui
+
+    SistemaAutenticacao --> "*" Entidade : autentica
+    GerenciadorArquivos ..> Entidade : persiste
+    GerenciadorArquivos ..> Cardapio : persiste
+    GerenciadorArquivos ..> FilaPedidos : persiste
+    GerenciadorArquivos ..> Pedido : restaura
+    
